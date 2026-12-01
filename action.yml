@@ -1,7 +1,5 @@
 name: 'BotsRated Guard'
-description: >-
-  Fail the job when a pinned MCP server or x402 endpoint changes its tool list,
-  quoted price, or payTo versus BotsRated's latest measurement.
+description: 'Fail CI when a pinned MCP server or x402 endpoint changes its tools, price, or pay-to address.'
 author: 'BotsRated'
 branding:
   icon: 'git-compare'
