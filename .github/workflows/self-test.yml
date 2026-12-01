@@ -1,0 +1,50 @@
+name: self-test
+# Cheap check that this repo's composite Action runs via uses: ./
+# Two public pin API calls, plus a third that should fail the job on a changed pin.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+permissions:
+  contents: read
+jobs:
+  self-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build a pin
+        uses: ./
+        with:
+          mode: lock
+          url: https://weather.datakoot.com/mcp
+          pins-file: .botsrated-pins.json
+      - name: Check the pin (expect match)
+        uses: ./
+        with:
+          mode: check
+          pins-file: .botsrated-pins.json
+      - name: Mutate the pin
+        run: |
+          python3 - << 'PY'
+          import json
+          path = ".botsrated-pins.json"
+          data = json.loads(open(path, encoding="utf-8").read())
+          pin = data["pin"] if isinstance(data, dict) and "pin" in data else data
+          pin["tool_count"] = 1
+          open(path, "w", encoding="utf-8").write(json.dumps(data, indent=2) + "\n")
+          PY
+      - name: Check the mutated pin (expect failure)
+        id: changed
+        continue-on-error: true
+        uses: ./
+        with:
+          mode: check
+          pins-file: .botsrated-pins.json
+      - name: Assert the mutated pin failed the job
+        run: |
+          if [ "${{ steps.changed.outcome }}" != "failure" ]; then
+            echo "::error::expected the mutated pin check to fail, got ${{ steps.changed.outcome }}"
+            exit 1
+          fi
