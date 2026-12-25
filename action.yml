@@ -26,7 +26,7 @@ inputs:
     required: false
     default: 'https://botsrated.com'
   api-key:
-    description: 'Optional BotsRated API or toolkit key. Free calls use the daily free-check quota. Pass from a caller secret; do not commit it.'
+    description: 'BotsRated API key with prepaid credits ($0.01 per live pin lookup). Pass from a caller secret; do not commit it.'
     required: false
     default: ''
   fail-on-changed:

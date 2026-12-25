@@ -5,7 +5,7 @@ Talks only to the public BotsRated pin APIs:
   GET  {api-base}/v1/pin/lock?url=
   POST {api-base}/v1/pin/check   {"pins":[...]}
 
-No production deploy token. An optional caller-supplied API or toolkit key is sent as
+No production deploy token. A caller-supplied BotsRated API key is sent as
 Authorization: Bearer and is never printed. Standard library only.
 """
 from __future__ import annotations
@@ -202,7 +202,7 @@ def mode_check() -> int:
     endpoint = api_base() + "/v1/pin/check"
     status, payload = request("POST", endpoint, {"pins": pins})
     if status == 429:
-        fail(f"/v1/pin/check returned 429: {api_error_message(payload)} Free calls use the daily free-check quota.")
+        fail(f"/v1/pin/check returned 429: {api_error_message(payload)}")
     if status != 200:
         fail(f"/v1/pin/check returned {status}: {api_error_message(payload)}")
 
@@ -230,7 +230,7 @@ def mode_check() -> int:
         status_text = row.get("status") or ""
         changed = row.get("changed") or []
         if isinstance(changed, list):
-            changed_s = ", ".join(str(x) for x in changed) or "—"
+            changed_s = ", ".join(str(x) for x in changed) or "-"
         else:
             changed_s = str(changed)
         lines.append(f"| {host} | {status_text} | {changed_s} |")
