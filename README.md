@@ -4,7 +4,7 @@ A composite GitHub Action that fails a CI job when a pinned MCP server or x402
 endpoint changes its tool list, quoted price, or payTo versus BotsRated's latest
 measurement.
 
-It calls the public pin APIs only:
+It calls the BotsRated pin APIs only:
 
 - `GET https://botsrated.com/v1/pin/lock?url=` to build a pin
 - `POST https://botsrated.com/v1/pin/check` with up to 25 pins
@@ -13,11 +13,10 @@ The Action does not pay and does not hold funds. You set the rules (which
 statuses fail the job). A change is a fact, not a finding about the seller.
 Dispute a measurement at https://botsrated.com/disputes.
 
-Free calls use the daily free-check quota. An optional API or toolkit key can
-be passed from a secret in the caller repository. A toolkit key for one private
-org is $9/month or 9 USDC per 30 days (up to 5000 calls per 30 days), as listed
-at https://botsrated.com/llms.txt and `POST /v1/toolkit/buy/pin_ci`. Buying a
-key is not part of this Action.
+Pin calls are $0.01 live lookups paid with prepaid credits on a BotsRated API
+key (https://botsrated.com/credits). Pass the API key from a secret in the
+caller repository. Buying a key is not part of this Action. See
+https://botsrated.com/tools for tool documentation.
 
 ## Use it
 
@@ -25,7 +24,7 @@ key is not part of this Action.
 - uses: botsrated/guard-action@v1
   with:
     pins-file: .botsrated-pins.json
-    # optional, from a secret in *your* repo
+    # from a secret in *your* repo
     api-key: ${{ secrets.BOTSRATED_KEY }}
 ```
 
@@ -40,12 +39,13 @@ Create a pins file once and commit it:
     mode: lock
     url: https://mcp.example.com/mcp
     pins-file: .botsrated-pins.json
+    api-key: ${{ secrets.BOTSRATED_KEY }}
 ```
 
 Or from your machine:
 
 ```bash
-curl -sS "https://botsrated.com/v1/pin/lock?url=https://mcp.example.com/mcp" -o .botsrated-pins.json
+curl -sS -H "Authorization: Bearer $BOTSRATED_KEY" "https://botsrated.com/v1/pin/lock?url=https://mcp.example.com/mcp" -o .botsrated-pins.json
 ```
 
 The official lock document does not include `payTo`. If you want payTo checked,
@@ -60,7 +60,7 @@ add it yourself from the seller's own 402 answer.
 | `pins` | (empty) | Inline JSON, used instead of `pins-file` when set |
 | `url` | (empty) | Required for `mode: lock` |
 | `api-base` | `https://botsrated.com` | API origin |
-| `api-key` | (empty) | Optional API or toolkit key. Pass from a caller secret. Do not commit it. |
+| `api-key` | (empty) | BotsRated API key with prepaid credits. Pass from a caller secret. Do not commit it. |
 | `fail-on-changed` | `true` | Fail when any pin status is `changed` |
 | `fail-on-unreachable` | `false` | Fail when any pin status is `unreachable_at_last_check` |
 | `fail-on-not-covered` | `false` | Fail when any pin status is `not_covered` |
@@ -69,8 +69,8 @@ Statuses come from `/v1/pin/check`: `match`, `changed`, `unreachable_at_last_che
 
 ### Outputs
 
-- `summary` — JSON counts from the check response
-- `results` — JSON array of per-pin results
+- `summary`: JSON counts from the check response
+- `results`: JSON array of per-pin results
 
 The runner needs `python3` (GitHub-hosted `ubuntu-latest` includes it).
 
