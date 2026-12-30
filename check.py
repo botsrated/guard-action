@@ -5,7 +5,7 @@ Talks only to the public BotsRated pin APIs:
   GET  {api-base}/v1/pin/lock?url=
   POST {api-base}/v1/pin/check   {"pins":[...]}
 
-No production deploy token. An optional caller-supplied API or toolkit key is sent as
+No production deploy token. BotsRated API calls need an API key with prepaid credits or a valid toolkit key that includes pin checks. The key supplied by the caller is sent as
 Authorization: Bearer and is never printed. Standard library only.
 """
 from __future__ import annotations
@@ -202,7 +202,7 @@ def mode_check() -> int:
     endpoint = api_base() + "/v1/pin/check"
     status, payload = request("POST", endpoint, {"pins": pins})
     if status == 429:
-        fail(f"/v1/pin/check returned 429: {api_error_message(payload)} Free calls use the daily free-check quota.")
+        fail(f"/v1/pin/check returned 429: {api_error_message(payload)} BotsRated API calls need an API key with prepaid credits or a valid toolkit key that includes pin checks.")
     if status != 200:
         fail(f"/v1/pin/check returned {status}: {api_error_message(payload)}")
 
